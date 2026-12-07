@@ -13,21 +13,32 @@ DEVICE_PATH := device/xiaomi/umi
 TARGET_SCREEN_DENSITY := 440
 
 # Kernel
-TARGET_KERNEL_CONFIG += vendor/xiaomi/umi.config
+KERNEL_FRAGMENT_CONFIG += vendor/xiaomi/umi.config
+
+# CLO-UMI-986: native Qualcomm kernelscripts selector (kernel_definitions.mk).
+# This selects the proven K384 Clang r547379 toolchain instead of platform Clang r584948.
+KERNEL_CLANG_VERSION := r547379
+
+# CLO-UMI-972: transient boot diagnostics; undo after collecting recovery logs.
+# Make init fatal failures observable in pstore/ramoops if supported.
+BOARD_KERNEL_CMDLINE += printk.devkmsg=on printk.always_kmsg_dump=1 androidboot.init_fatal_panic=true
 
 # Optional kernel root variants
 ifeq ($(WITH_RESUKISU_SUSFS),true)
-TARGET_KERNEL_CONFIG += vendor/xiaomi/umi-resukisu-susfs.config
+KERNEL_FRAGMENT_CONFIG += vendor/xiaomi/umi-resukisu-susfs.config
 else ifeq ($(WITH_RESUKISU),true)
-TARGET_KERNEL_CONFIG += vendor/xiaomi/umi-resukisu.config
+KERNEL_FRAGMENT_CONFIG += vendor/xiaomi/umi-resukisu.config
 else
-TARGET_KERNEL_CONFIG += vendor/xiaomi/umi-no-resukisu.config
+KERNEL_FRAGMENT_CONFIG += vendor/xiaomi/umi-no-resukisu.config
 endif
 
 # Optional kernel build parallelism
 ifneq ($(KERNEL_JOBS),)
 TARGET_KERNEL_ADDITIONAL_FLAGS += -j$(KERNEL_JOBS)
 endif
+
+# PowerShare: Xiaomi Mi 10 reverse wireless charging sysfs node.
+TARGET_POWERSHARE_NODE := /sys/class/power_supply/wireless/reverse_chg_mode
 
 # OTA assert
 TARGET_OTA_ASSERT_DEVICE := umi
